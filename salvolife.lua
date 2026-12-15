@@ -138,6 +138,10 @@ local lowGfxEnabled = false
 local teamCheckEnabled = CONFIG.TeamCheck
 local fovCircle
 
+-- Forward declarations used by GUI callbacks.
+local aimButton, flyButton, gfxButton, teamButton
+local startFly, stopFly
+
 local function setStatus(text, color)
     status.Text = text
     status.TextColor3 = color or Color3.fromRGB(170, 175, 190)
@@ -166,15 +170,20 @@ local function updateButton(button, label, enabled)
     button.BackgroundColor3 = enabled and Color3.fromRGB(54, 91, 77) or Color3.fromRGB(34, 36, 47)
 end
 
-local aimButton = addButton("Soft Aim", 3, function()
+aimButton = addButton("Soft Aim", 3, function()
     aimEnabled = not aimEnabled
     updateButton(aimButton, "Soft Aim", aimEnabled)
 end)
-local flyButton = addButton("Super Fly  (F)", 4, function()
+flyButton = addButton("Super Fly  (F)", 4, function()
     flyEnabled = not flyEnabled
+    if flyEnabled then
+        startFly()
+    else
+        stopFly()
+    end
     updateButton(flyButton, "Super Fly  (F)", flyEnabled)
 end)
-local gfxButton = addButton("Low Graphics", 5, function()
+gfxButton = addButton("Low Graphics", 5, function()
     lowGfxEnabled = not lowGfxEnabled
     if lowGfxEnabled then
         for _, item in ipairs(Workspace:GetDescendants()) do
@@ -193,7 +202,7 @@ local gfxButton = addButton("Low Graphics", 5, function()
     end
     updateButton(gfxButton, "Low Graphics", lowGfxEnabled)
 end)
-local teamButton = addButton("Team Check", 6, function()
+teamButton = addButton("Team Check", 6, function()
     teamCheckEnabled = not teamCheckEnabled
     updateButton(teamButton, "Team Check", teamCheckEnabled)
 end)
@@ -275,12 +284,12 @@ end
 
 -- Fly uses client-side body movers; movement may be limited by server ownership.
 local bodyVelocity, bodyGyro
-local function stopFly()
+stopFly = function()
     if bodyVelocity then bodyVelocity:Destroy(); bodyVelocity = nil end
     if bodyGyro then bodyGyro:Destroy(); bodyGyro = nil end
 end
 
-local function startFly()
+startFly = function()
     local character = LocalPlayer.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
     if not root then return end
